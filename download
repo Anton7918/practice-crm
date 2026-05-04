@@ -1,0 +1,25 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# Local data exports
+data-export*.json
+*.bak
+
+# Optional Node tooling if added later
+node_modules/
+.env
+.env.local
+dist/
+build/

@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Practice Management & CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #FAF6EC;
+    --bg-elev: #FFFCF4;
+    --bg-sunken: #F1EBDC;
+    --ink: #1C1917;
+    --ink-soft: #44403C;
+    --ink-mute: #78716C;
+    --line: #E5DFD0;
+    --line-strong: #C8C0A8;
+    --accent: #2F5233;
+    --accent-soft: #DCE7DD;
+    --rust: #A14F26;
+    --rust-soft: #F1E0D2;
+    --warn: #92400E;
+    --good: #166534;
+    --bad: #991B1B;
+  }
+
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); font-family: 'IBM Plex Sans', sans-serif; color: var(--ink); }
+
+  .pm-root, .pm-root * { font-family: 'IBM Plex Sans', sans-serif; box-sizing: border-box; }
+  .pm-root { background: var(--bg); color: var(--ink); min-height: 100vh; }
+  .serif { font-family: 'Fraunces', serif; font-feature-settings: "ss01"; letter-spacing: -0.01em; }
+  .mono { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  .pm-btn { font-family: 'IBM Plex Sans'; font-size: 13px; font-weight: 500; padding: 8px 14px; border-radius: 4px; border: 1px solid transparent; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+  .pm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .pm-btn-primary { background: var(--ink); color: var(--bg-elev); }
+  .pm-btn-primary:hover:not(:disabled) { background: var(--accent); }
+  .pm-btn-secondary { background: var(--bg-elev); color: var(--ink); border-color: var(--line-strong); }
+  .pm-btn-secondary:hover:not(:disabled) { background: var(--bg-sunken); }
+  .pm-btn-ghost { background: transparent; color: var(--ink-soft); }
+  .pm-btn-ghost:hover { background: var(--bg-sunken); }
+  .pm-btn-danger { background: transparent; color: var(--bad); border-color: transparent; }
+  .pm-btn-danger:hover { background: #FEE2E2; }
+
+  .pm-input, .pm-select, .pm-textarea {
+    font-family: 'IBM Plex Sans'; font-size: 13px; padding: 8px 10px;
+    border: 1px solid var(--line-strong); border-radius: 4px;
+    background: var(--bg-elev); color: var(--ink); width: 100%;
+    transition: border-color 0.15s;
+  }
+  .pm-input:focus, .pm-select:focus, .pm-textarea:focus { outline: none; border-color: var(--accent); }
+  .pm-textarea { font-family: 'IBM Plex Sans'; resize: vertical; min-height: 60px; }
+
+  .pm-label { font-size: 11px; font-weight: 500; color: var(--ink-mute); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; display: block; }
+
+  .pm-card { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 6px; }
+  .pm-card-pad { padding: 20px; }
+
+  .pm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .pm-table th { text-align: left; font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-mute); padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .pm-table td { padding: 12px; border-bottom: 1px solid var(--line); }
+  .pm-table tr:last-child td { border-bottom: none; }
+  .pm-table tbody tr { transition: background 0.1s; }
+  .pm-table tbody tr.clickable:hover { background: var(--bg-sunken); cursor: pointer; }
+
+  .pm-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .pm-pill-outstanding { background: var(--rust-soft); color: var(--rust); }
+  .pm-pill-billed { background: #FEF3C7; color: var(--warn); }
+  .pm-pill-paid { background: var(--accent-soft); color: var(--good); }
+  .pm-pill-prospect { background: #E0E7FF; color: #3730A3; }
+
+  .pm-nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 4px; color: var(--ink-soft); cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.15s; }
+  .pm-nav-item:hover { background: var(--bg-sunken); color: var(--ink); }
+  .pm-nav-item.active { background: var(--ink); color: var(--bg-elev); }
+  .pm-nav-item.active svg { color: var(--bg-elev); }
+
+  .pm-modal-bg { position: fixed; inset: 0; background: rgba(28,25,23,0.4); backdrop-filter: blur(2px); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .pm-modal { background: var(--bg-elev); border-radius: 8px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; border: 1px solid var(--line); }
+
+  .stat-num { font-family: 'Fraunces', serif; font-weight: 400; font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; }
+
+  .divider { height: 1px; background: var(--line); margin: 16px 0; }
+  .divider-strong { height: 1px; background: var(--line-strong); margin: 16px 0; }
+
+  .boot { display: flex; align-items: center; justify-content: center; min-height: 100vh; color: var(--ink-mute); font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="root"><div class="boot">Loading…</div></div>
+
+<!-- React + Babel from CDN -->
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo } = React;
+
+// ---------- localStorage shim that mimics window.storage API ----------
+const _storage = {
+  get: async (key) => {
+    const v = localStorage.getItem(key);
+    if (v === null) throw new Error("Key not found: " + key);
+    return { key, value: v };
+  },
+  set: async (key, value) => {
+    localStorage.setItem(key, value);
+    return { key, value };
+  },
+  delete: async (key) => {
+    localStorage.removeItem(key);
+    return { key, deleted: true };
+  },
+};
+
+// ---------- Inline SVG icons (drop-in replacements for lucide-react) ----------
+const Svg = ({ size = 16, children, ...rest }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...rest}>
+    {children}
+  </svg>
+);
+const LayoutDashboard = (p) => <Svg {...p}><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></Svg>;
+const Users = (p) => <Svg {...p}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></Svg>;
+const UserPlus = (p) => <Svg {...p}><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></Svg>;
+const Clock = (p) => <Svg {...p}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></Svg>;
+const FileText = (p) => <Svg {...p}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></Svg>;
+const Settings2 = (p) => <Svg {...p}><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></Svg>;
+const Plus = (p) => <Svg {...p}><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></Svg>;
+const Trash2 = (p) => <Svg {...p}><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></Svg>;
+const Edit3 = (p) => <Svg {...p}><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></Svg>;
+const Printer = (p) => <Svg {...p}><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></Svg>;
+const CheckCircle2 = (p) => <Svg {...p}><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></Svg>;
+const ChevronRight = (p) => <Svg {...p}><polyline points="9 18 15 12 9 6"/></Svg>;
+const X = (p) => <Svg {...p}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></Svg>;
+const Search = (p) => <Svg {...p}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></Svg>;
+const ArrowUpRight = (p) => <Svg {...p}><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></Svg>;
+const Mail = (p) => <Svg {...p}><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></Svg>;
+const Phone = (p) => <Svg {...p}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></Svg>;
+const MapPin = (p) => <Svg {...p}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></Svg>;
+const Building2 = (p) => <Svg {...p}><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></Svg>;
+
+// ---------- Storage layer ----------
+const STORAGE_KEY = "firm-data";
+
+const DEFAULT_SKUS = [
+  { id: "sku_accounts", name: "Preparation of accounts", defaultRate: 150 },
+  { id: "sku_tax", name: "Preparation of tax", defaultRate: 175 },
+  { id: "sku_general", name: "General", defaultRate: 120 },
+];
+
+const emptyData = {
+  firmName: "",
+  firmAddress: "",
+  clients: [],
+  contacts: [],
+  prospects: [],
+  skus: DEFAULT_SKUS,
+  timeEntries: [],
+  invoices: [],
+  invoiceCounter: 1000,
+};
+
+async function loadData() {
+  try {
+    const result = await _storage.get(STORAGE_KEY);
+    if (result && result.value) {
+      const parsed = JSON.parse(result.value);
+      return { ...emptyData, ...parsed };
+    }
+  } catch {
+    // fresh start
+  }
+  return emptyData;
+}
+
+async function saveData(data) {
+  try {
+    await _storage.set(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {
+    console.error("Save failed", e);
+  }
+}
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+const fmtMoney = (n) =>
+  "£" +
+  Number(n || 0).toLocaleString("en-GB", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+const fmtHours = (n) =>
+  Number(n || 0).toLocaleString("en-GB", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+const fmtDate = (iso) => {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return d.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+const todayISO = () => new Date().toISOString().slice(0, 10);
+
+// ---------- Main App ----------
+function App() {
+  const [data, setData] = useState(emptyData);
+  const [view, setView] = useState("dashboard");
+  const [selectedClientId, setSelectedClientId] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [modal, setModal] = useState(null);
+
+  useEffect(() => {
+    loadData().then((d) => {
+      setData(d);
+      setLoading(false);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!loading) saveData(data);
+  }, [data, loading]);
+
+  const totals = useMemo(() => {
+    const rateFor = (clientId, skuId) => {
+      const client = data.clients.find((c) => c.id === clientId);
+      const sku = data.skus.find((s) => s.id === skuId);
+      if (!sku) return 0;
+      if (client?.rateCard?.[skuId] != null) return Number(client.rateCard[skuId]);
+      return Number(sku.defaultRate || 0);
+    };
+    let outstanding = 0;
+    let outstandingHours = 0;
+    let billed = 0;
+    let paid = 0;
+    data.timeEntries.forEach((te) => {
+      const amt = Number(te.hours) * rateFor(te.clientId, te.skuId);
+      if (te.status === "outstanding") {
+        outstanding += amt;
+        outstandingHours += Number(te.hours);
+      }
+    });
+    data.invoices.forEach((inv) => {
+      if (inv.status === "paid") paid += Number(inv.total);
+      else billed += Number(inv.total);
+    });
+    return { outstanding, outstandingHours, billed, paid, rateFor };
+  }, [data]);
+
+  const mutate = (fn) => setData((d) => fn(d));
+
+  const addClient = (c) =>
+    mutate((d) => ({ ...d, clients: [...d.clients, { id: uid(), rateCard: {}, ...c }] }));
+  const updateClient = (id, patch) =>
+    mutate((d) => ({ ...d, clients: d.clients.map((c) => (c.id === id ? { ...c, ...patch } : c)) }));
+  const deleteClient = (id) =>
+    mutate((d) => ({
+      ...d,
+      clients: d.clients.filter((c) => c.id !== id),
+      contacts: d.contacts.filter((c) => c.clientId !== id),
+      timeEntries: d.timeEntries.filter((t) => t.clientId !== id),
+      invoices: d.invoices.filter((i) => i.clientId !== id),
+    }));
+
+  const addContact = (ct) => mutate((d) => ({ ...d, contacts: [...d.contacts, { id: uid(), ...ct }] }));
+  const updateContact = (id, patch) =>
+    mutate((d) => ({ ...d, contacts: d.contacts.map((c) => (c.id === id ? { ...c, ...patch } : c)) }));
+  const deleteContact = (id) => mutate((d) => ({ ...d, contacts: d.contacts.filter((c) => c.id !== id) }));
+
+  const addProspect = (p) =>
+    mutate((d) => ({ ...d, prospects: [...d.prospects, { id: uid(), status: "new", ...p }] }));
+  const updateProspect = (id, patch) =>
+    mutate((d) => ({ ...d, prospects: d.prospects.map((p) => (p.id === id ? { ...p, ...patch } : p)) }));
+  const deleteProspect = (id) => mutate((d) => ({ ...d, prospects: d.prospects.filter((p) => p.id !== id) }));
+  const convertProspect = (id) =>
+    mutate((d) => {
+      const p = d.prospects.find((x) => x.id === id);
+      if (!p) return d;
+      const newClient = {
+        id: uid(),
+        name: p.name,
+        location: p.location || "",
+        phone: p.phone || "",
+        email: p.email || "",
+        rateCard: {},
+      };
+      return { ...d, clients: [...d.clients, newClient], prospects: d.prospects.filter((x) => x.id !== id) };
+    });
+
+  const addSku = (s) => mutate((d) => ({ ...d, skus: [...d.skus, { id: "sku_" + uid(), ...s }] }));
+  const updateSku = (id, patch) =>
+    mutate((d) => ({ ...d, skus: d.skus.map((s) => (s.id === id ? { ...s, ...patch } : s)) }));
+  const deleteSku = (id) =>
+    mutate((d) => ({
+      ...d,
+      skus: d.skus.filter((s) => s.id !== id),
+      clients: d.clients.map((c) => {
+        if (!c.rateCard) return c;
+        const rc = { ...c.rateCard };
+        delete rc[id];
+        return { ...c, rateCard: rc };
+      }),
+    }));
+
+  const addTimeEntry = (t) =>
+    mutate((d) => ({ ...d, timeEntries: [...d.timeEntries, { id: uid(), status: "outstanding", ...t }] }));
+  const updateTimeEntry = (id, patch) =>
+    mutate((d) => ({ ...d, timeEntries: d.timeEntries.map((t) => (t.id === id ? { ...t, ...patch } : t)) }));
+  const deleteTimeEntry = (id) =>
+    mutate((d) => ({ ...d, timeEntries: d.timeEntries.filter((t) => t.id !== id) }));
+
+  const generateInvoice = (clientId, entryIds) =>
+    mutate((d) => {
+      const client = d.clients.find((c) => c.id === clientId);
+      if (!client) return d;
+      const entries = d.timeEntries.filter((t) => entryIds.includes(t.id) && t.status === "outstanding");
+      if (entries.length === 0) return d;
+      const lineItems = entries.map((te) => {
+        const sku = d.skus.find((s) => s.id === te.skuId);
+        const rate =
+          client.rateCard?.[te.skuId] != null ? Number(client.rateCard[te.skuId]) : Number(sku?.defaultRate || 0);
+        return {
+          timeEntryId: te.id,
+          date: te.date,
+          skuName: sku?.name || "—",
+          description: te.description,
+          hours: Number(te.hours),
+          rate,
+          amount: Number(te.hours) * rate,
+        };
+      });
+      const total = lineItems.reduce((a, b) => a + b.amount, 0);
+      const num = (d.invoiceCounter || 1000) + 1;
+      const invoice = {
+        id: uid(),
+        number: "INV-" + num,
+        clientId,
+        date: todayISO(),
+        dueDate: addDays(todayISO(), 30),
+        lineItems,
+        total,
+        status: "unpaid",
+        paidDate: null,
+      };
+      return {
+        ...d,
+        invoices: [...d.invoices, invoice],
+        invoiceCounter: num,
+        timeEntries: d.timeEntries.map((t) =>
+          entryIds.includes(t.id) && t.status === "outstanding"
+            ? { ...t, status: "billed", invoiceId: invoice.id }
+            : t
+        ),
+      };
+    });
+
+  const markInvoicePaid = (invoiceId) =>
+    mutate((d) => ({
+      ...d,
+      invoices: d.invoices.map((i) =>
+        i.id === invoiceId ? { ...i, status: "paid", paidDate: todayISO() } : i
+      ),
+      timeEntries: d.timeEntries.map((t) => (t.invoiceId === invoiceId ? { ...t, status: "paid" } : t)),
+    }));
+
+  const deleteInvoice = (invoiceId) =>
+    mutate((d) => ({
+      ...d,
+      invoices: d.invoices.filter((i) => i.id !== invoiceId),
+      timeEntries: d.timeEntries.map((t) =>
+        t.invoiceId === invoiceId ? { ...t, status: "outstanding", invoiceId: null } : t
+      ),
+    }));
+
+  const setFirmInfo = (firmName, firmAddress) => mutate((d) => ({ ...d, firmName, firmAddress }));
+
+  if (loading) {
+    return <div className="pm-root" style={{ padding: 40, color: "var(--ink-mute)" }}>Loading…</div>;
+  }
+
+  const navItems = [
+    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { id: "clients", label: "Clients", icon: Users },
+    { id: "prospects", label: "Prospects", icon: UserPlus },
+    { id: "time", label: "Time logging", icon: Clock },
+    { id: "invoices", label: "Invoices", icon: FileText },
+    { id: "skus", label: "SKUs & rates", icon: Settings2 },
+  ];
+
+  return (
+    <div className="pm-root">
+      <div style={{ display: "flex", minHeight: "100vh" }}>
+        <aside
+          style={{
+            width: 220,
+            borderRight: "1px solid var(--line)",
+            padding: "24px 14px",
+            background: "var(--bg-sunken)",
+          }}
+        >
+          <div style={{ padding: "0 8px 20px" }}>
+            <div className="serif" style={{ fontSize: 22, fontWeight: 500, lineHeight: 1.1 }}>
+              {data.firmName || "Practice"}
+            </div>
+            <div
+              style={{
+                fontSize: 11,
+                color: "var(--ink-mute)",
+                marginTop: 2,
+                textTransform: "uppercase",
+                letterSpacing: "0.08em",
+              }}
+            >
+              Management & CRM
+            </div>
+          </div>
+          {navItems.map((n) => {
+            const Icon = n.icon;
+            return (
+              <div
+                key={n.id}
+                className={`pm-nav-item ${view === n.id ? "active" : ""}`}
+                onClick={() => {
+                  setView(n.id);
+                  setSelectedClientId(null);
+                }}
+              >
+                <Icon size={15} />
+                {n.label}
+              </div>
+            );
+          })}
+          <div className="divider" />
+          <div className="pm-nav-item" onClick={() => setModal({ type: "firm-settings" })}>
+            <Building2 size={15} />
+            Firm details
+          </div>
+        </aside>
+
+        <main style={{ flex: 1, padding: "32px 40px", maxWidth: 1400 }}>
+          {view === "dashboard" && (
+            <DashboardView data={data} totals={totals} setView={setView} setSelectedClientId={setSelectedClientId} />
+          )}
+          {view === "clients" && !selectedClientId && (
+            <ClientsView
+              data={data}
+              totals={totals}
+              onOpen={(id) => setSelectedClientId(id)}
+              onAdd={() => setModal({ type: "client-edit", payload: null })}
+            />
+          )}
+          {view === "clients" && selectedClientId && (
+            <ClientDetailView
+              clientId={selectedClientId}
+              data={data}
+              totals={totals}
+              onBack={() => setSelectedClientId(null)}
+              onEdit={(c) => setModal({ type: "client-edit", payload: c })}
+              onAddContact={(clientId) => setModal({ type: "contact-edit", payload: { clientId } })}
+              onEditContact={(c) => setModal({ type: "contact-edit", payload: c })}
+              onDeleteContact={deleteContact}
+              updateClient={updateClient}
+              onDelete={(id) => {
+                if (confirm("Delete this client and all its contacts, time entries, and invoices?")) {
+                  deleteClient(id);
+                  setSelectedClientId(null);
+                }
+              }}
+              onLogTime={(clientId) => setModal({ type: "time-edit", payload: { clientId } })}
+              onGenerateInvoice={(clientId) => setModal({ type: "invoice-generate", payload: { clientId } })}
+              onViewInvoice={(inv) => setModal({ type: "invoice-view", payload: inv })}
+              onMarkPaid={markInvoicePaid}
+              onDeleteInvoice={deleteInvoice}
+              onEditTime={(t) => setModal({ type: "time-edit", payload: t })}
+              onDeleteTime={deleteTimeEntry}
+            />
+          )}
+          {view === "prospects" && (
+            <ProspectsView
+              data={data}
+              onAdd={() => setModal({ type: "prospect-edit", payload: null })}
+              onEdit={(p) => setModal({ type: "prospect-edit", payload: p })}
+              onDelete={deleteProspect}
+              onConvert={convertProspect}
+            />
+          )}
+          {view === "time" && (
+            <TimeView
+              data={data}
+              totals={totals}
+              onAdd={() => setModal({ type: "time-edit", payload: null })}
+              onEdit={(t) => setModal({ type: "time-edit", payload: t })}
+              onDelete={deleteTimeEntry}
+            />
+          )}
+          {view === "invoices" && (
+            <InvoicesView
+              data={data}
+              onView={(inv) => setModal({ type: "invoice-view", payload: inv })}
+              onMarkPaid={markInvoicePaid}
+              onDelete={deleteInvoice}
+            />
+          )}
+          {view === "skus" && (
+            <SkusView
+              data={data}
+              onAdd={() => setModal({ type: "sku-edit", payload: null })}
+              onEdit={(s) => setModal({ type: "sku-edit", payload: s })}
+              onDelete={(id) => {
+                if (confirm("Delete this SKU? It will also be removed from any client rate cards."))
+                  deleteSku(id);
+              }}
+            />
+          )}
+        </main>
+      </div>
+
+      {modal?.type === "client-edit" && (
+        <ClientEditModal
+          client={modal.payload}
+          onClose={() => setModal(null)}
+          onSave={(form) => {
+            if (modal.payload) updateClient(modal.payload.id, form);
+            else addClient(form);
+            setModal(null);
+          }}
+        />
+      )}
+      {modal?.type === "contact-edit" && (
+        <ContactEditModal
+          contact={modal.payload}
+          clients={data.clients}
+          onClose={() => setModal(null)}
+          onSave={(form) => {
+            if (modal.payload?.id) updateContact(modal.payload.id, form);
+            else addContact(form);
+            setModal(null);
+          }}
+        />
+      )}
+      {modal?.type === "prospect-edit" && (
+        <ProspectEditModal
+          prospect={modal.payload}
+          onClose={() => setModal(null)}
+          onSave={(form) => {
+            if (modal.payload) updateProspect(modal.payload.id, form);
+            else addProspect(form);
+            setModal(null);
+          }}
+        />
+      )}
+      {modal?.type === "sku-edit" && (
+        <SkuEditModal
+          sku={modal.payload}
+          onClose={() => setModal(null)}
+          onSave={(form) => {
+            if (modal.payload) updateSku(modal.payload.id, form);
+            else addSku(form);
+            setModal(null);
+          }}
+        />
+      )}
+      {modal?.type === "time-edit" && (
+        <TimeEditModal
+          entry={modal.payload}
+          clients={data.clients}
+          skus={data.skus}
+          onClose={() => setModal(null)}
+          onSave={(form) => {
+            if (modal.payload?.id) updateTimeEntry(modal.payload.id, form);
+            else addTimeEntry(form);
+            setModal(null);
+          }}
+        />
+      )}
+      {modal?.type === "invoice-generate" && (
+        <InvoiceGenerateModal
+          clientId={modal.payload.clientId}
+          data={data}
+          totals={totals}
+          onClose={() => setModal(null)}
+          onConfirm={(entryIds) => {
+            generateInvoice(modal.payload.clientId, entryIds);
+            setModal(null);
+          }}
+        />
+      )}
+      {modal?.type === "invoice-view" && (
+        <InvoiceViewModal
+          invoice={modal.payload}
+          data={data}
+          onClose={() => setModal(null)}
+          onMarkPaid={(id) => {
+            markInvoicePaid(id);
+            setModal(null);
+          }}
+        />
+      )}
+      {modal?.type === "firm-settings" && (
+        <FirmSettingsModal
+          firmName={data.firmName}
+          firmAddress={data.firmAddress}
+          onClose={() => setModal(null)}
+          onSave={(name, addr) => {
+            setFirmInfo(name, addr);
+            setModal(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function addDays(iso, days) {
+  const d = new Date(iso);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function StatusPill({ status }) {
+  if (status === "outstanding") return <span className="pm-pill pm-pill-outstanding">Outstanding</span>;
+  if (status === "billed") return <span className="pm-pill pm-pill-billed">Billed</span>;
+  if (status === "paid") return <span className="pm-pill pm-pill-paid">Paid</span>;
+  if (status === "unpaid") return <span className="pm-pill pm-pill-billed">Unpaid</span>;
+  return <span className="pm-pill pm-pill-prospect">{status}</span>;
+}
+
+// ---------- Dashboard ----------
+function DashboardView({ data, totals, setView, setSelectedClientId }) {
+  const recentTime = [...data.timeEntries]
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+    .slice(0, 6);
+
+  return (
+    <div>
+      <PageHeader
+        title="Dashboard"
+        subtitle={`${data.clients.length} active client${data.clients.length === 1 ? "" : "s"}, ${
+          data.prospects.length
+        } prospect${data.prospects.length === 1 ? "" : "s"}`}
+      />
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 24 }}>
+        <StatCard
+          label="Outstanding"
+          subtitle={`${fmtHours(totals.outstandingHours)} hrs unbilled`}
+          value={fmtMoney(totals.outstanding)}
+          accent="var(--rust)"
+        />
+        <StatCard
+          label="Billed, unpaid"
+          subtitle="Awaiting payment"
+          value={fmtMoney(totals.billed)}
+          accent="var(--warn)"
+        />
+        <StatCard label="Paid" subtitle="Total received" value={fmtMoney(totals.paid)} accent="var(--good)" />
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 16 }}>
+        <div className="pm-card pm-card-pad">
+          <SectionTitle>Clients by outstanding</SectionTitle>
+          <ClientsLeaderboard
+            data={data}
+            totals={totals}
+            onOpen={(id) => {
+              setView("clients");
+              setSelectedClientId(id);
+            }}
+          />
+        </div>
+        <div className="pm-card pm-card-pad">
+          <SectionTitle>Recent time entries</SectionTitle>
+          {recentTime.length === 0 ? (
+            <Empty>No time logged yet.</Empty>
+          ) : (
+            <div style={{ marginTop: 8 }}>
+              {recentTime.map((t) => {
+                const client = data.clients.find((c) => c.id === t.clientId);
+                const sku = data.skus.find((s) => s.id === t.skuId);
+                return (
+                  <div
+                    key={t.id}
+                    style={{
+                      padding: "10px 0",
+                      borderBottom: "1px solid var(--line)",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      gap: 12,
+                    }}
+                  >
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ fontWeight: 500, fontSize: 13 }}>{client?.name || "—"}</div>
+                      <div
+                        style={{
+                          fontSize: 12,
+                          color: "var(--ink-mute)",
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                        }}
+                      >
+                        {sku?.name} · {fmtDate(t.date)}
+                      </div>
+                    </div>
+                    <div style={{ textAlign: "right" }}>
+                      <div className="mono" style={{ fontSize: 13 }}>
+                        {fmtHours(t.hours)} h
+                      </div>
+                      <StatusPill status={t.status} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ClientsLeaderboard({ data, totals, onOpen }) {
+  const rows = data.clients
+    .map((c) => {
+      const entries = data.timeEntries.filter((t) => t.clientId === c.id && t.status === "outstanding");
+      const amount = entries.reduce((a, t) => a + Number(t.hours) * totals.rateFor(c.id, t.skuId), 0);
+      const hours = entries.reduce((a, t) => a + Number(t.hours), 0);
+      return { ...c, amount, hours };
+    })
+    .filter((c) => c.amount > 0)
+    .sort((a, b) => b.amount - a.amount)
+    .slice(0, 7);
+
+  if (rows.length === 0) return <Empty>No outstanding work.</Empty>;
+
+  return (
+    <table className="pm-table" style={{ marginTop: 4 }}>
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th style={{ textAlign: "right" }}>Hours</th>
+          <th style={{ textAlign: "right" }}>Outstanding</th>
+          <th style={{ width: 24 }}></th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.id} className="clickable" onClick={() => onOpen(r.id)}>
+            <td>
+              <div style={{ fontWeight: 500 }}>{r.name}</div>
+              <div style={{ fontSize: 11, color: "var(--ink-mute)" }}>{r.location || "—"}</div>
+            </td>
+            <td className="mono" style={{ textAlign: "right" }}>{fmtHours(r.hours)}</td>
+            <td className="mono" style={{ textAlign: "right", fontWeight: 500 }}>{fmtMoney(r.amount)}</td>
+            <td><ChevronRight size={14} color="var(--ink-mute)" /></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function StatCard({ label, subtitle, value, accent }) {
+  return (
+    <div className="pm-card pm-card-pad" style={{ borderTop: `2px solid ${accent}` }}>
+      <div
+        style={{
+          fontSize: 11,
+          fontWeight: 500,
+          color: "var(--ink-mute)",
+          textTransform: "uppercase",
+          letterSpacing: "0.08em",
+        }}
+      >
+        {label}
+      </div>
+      <div className="stat-num" style={{ fontSize: 36, marginTop: 6, lineHeight: 1.1 }}>
+        {value}
+      </div>
+      <div style={{ fontSize: 12, color: "var(--ink-mute)", marginTop: 4 }}>{subtitle}</div>
+    </div>
+  );
+}
+
+// ---------- Clients ----------
+function ClientsView({ data, totals, onOpen, onAdd }) {
+  const [q, setQ] = useState("");
+  const filtered = data.clients
+    .filter(
+      (c) =>
+        !q ||
+        c.name.toLowerCase().includes(q.toLowerCase()) ||
+        (c.location || "").toLowerCase().includes(q.toLowerCase())
+    )
+    .map((c) => {
+      const entries = data.timeEntries.filter((t) => t.clientId === c.id);
+      const outstanding = entries
+        .filter((t) => t.status === "outstanding")
+        .reduce((a, t) => a + Number(t.hours) * totals.rateFor(c.id, t.skuId), 0);
+      const contacts = data.contacts.filter((ct) => ct.clientId === c.id).length;
+      return { ...c, outstanding, contacts };
+    });
+
+  return (
+    <div>
+      <PageHeader
+        title="Clients"
+        right={
+          <div style={{ display: "flex", gap: 8 }}>
+            <div style={{ position: "relative" }}>
+              <Search
+                size={14}
+                style={{
+                  position: "absolute",
+                  left: 10,
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  color: "var(--ink-mute)",
+                }}
+              />
+              <input
+                className="pm-input"
+                placeholder="Search clients"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                style={{ paddingLeft: 30, width: 220 }}
+              />
+            </div>
+            <button className="pm-btn pm-btn-primary" onClick={onAdd}>
+              <Plus size={14} /> New client
+            </button>
+          </div>
+        }
+      />
+
+      {data.clients.length === 0 ? (
+        <EmptyState
+          title="No clients yet"
+          body="Add your first client to start logging time and issuing invoices."
+          action={
+            <button className="pm-btn pm-btn-primary" onClick={onAdd}>
+              <Plus size={14} /> New client
+            </button>
+          }
+        />
+      ) : (
+        <div className="pm-card">
+          <table className="pm-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Contacts</th>
+                <th style={{ textAlign: "right" }}>Outstanding</th>
+                <th style={{ width: 24 }}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((c) => (
+                <tr key={c.id} className="clickable" onClick={() => onOpen(c.id)}>
+                  <td>
+                    <div style={{ fontWeight: 500 }}>{c.name}</div>
+                    <div style={{ fontSize: 11, color: "var(--ink-mute)" }}>{c.email || "—"}</div>
+                  </td>
+                  <td style={{ color: "var(--ink-soft)" }}>{c.location || "—"}</td>
+                  <td className="mono">{c.contacts}</td>
+                  <td className="mono" style={{ textAlign: "right" }}>{fmtMoney(c.outstanding)}</td>
+                  <td><ChevronRight size={14} color="var(--ink-mute)" /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ClientDetailView({
+  clientId, data, totals, onBack, onEdit, onAddContact, onEditContact, onDeleteContact, updateClient,
+  onDelete, onLogTime, onGenerateInvoice, onViewInvoice, onMarkPaid, onDeleteInvoice, onEditTime, onDeleteTime,
+}) {
+  const client = data.clients.find((c) => c.id === clientId);
+  if (!client) return null;
+  const contacts = data.contacts.filter((c) => c.clientId === clientId);
+  const entries = data.timeEntries
+    .filter((t) => t.clientId === clientId)
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const invoices = data.invoices
+    .filter((i) => i.clientId === clientId)
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+  const breakdown = useMemo(() => {
+    let outstanding = 0, billed = 0, paid = 0;
+    entries.forEach((t) => {
+      const amt = Number(t.hours) * totals.rateFor(clientId, t.skuId);
+      if (t.status === "outstanding") outstanding += amt;
+    });
+    invoices.forEach((inv) => {
+      if (inv.status === "paid") paid += inv.total;
+      else billed += inv.total;
+    });
+    return { outstanding, billed, paid };
+  }, [entries, invoices, totals, clientId]);
+
+  return (
+    <div>
+      <button
+        className="pm-btn pm-btn-ghost"
+        onClick={onBack}
+        style={{ padding: "4px 8px", marginLeft: -8, marginBottom: 8 }}
+      >
+        ← Clients
+      </button>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20 }}>
+        <div>
+          <h1 className="serif" style={{ fontSize: 32, fontWeight: 500, margin: 0, lineHeight: 1.1 }}>
+            {client.name}
+          </h1>
+          <div style={{ display: "flex", gap: 20, marginTop: 8, fontSize: 13, color: "var(--ink-soft)" }}>
+            {client.location && (
+              <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                <MapPin size={12} /> {client.location}
+              </span>
+            )}
+            {client.phone && (
+              <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                <Phone size={12} /> {client.phone}
+              </span>
+            )}
+            {client.email && (
+              <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                <Mail size={12} /> {client.email}
+              </span>
+            )}
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button className="pm-btn pm-btn-secondary" onClick={() => onLogTime(clientId)}>
+            <Clock size={14} /> Log time
+          </button>
+          <button
+            className="pm-btn pm-btn-primary"
+            onClick={() => onGenerateInvoice(clientId)}
+            disabled={breakdown.outstanding === 0}
+          >
+            <FileText size={14} /> Generate invoice
+          </button>
+          <button className="pm-btn pm-btn-ghost" onClick={() => onEdit(client)}>
+            <Edit3 size={14} />
+          </button>
+          <button className="pm-btn pm-btn-danger" onClick={() => onDelete(client.id)}>
+            <Trash2 size={14} />
+          </button>
+        </div>
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 24 }}>
+        <MiniStat label="Outstanding" value={fmtMoney(breakdown.outstanding)} accent="var(--rust)" />
+        <MiniStat label="Billed, unpaid" value={fmtMoney(breakdown.billed)} accent="var(--warn)" />
+        <MiniStat label="Paid" value={fmtMoney(breakdown.paid)} accent="var(--good)" />
+      </div>
+
+      <div className="pm-card pm-card-pad" style={{ marginBottom: 16 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+          <SectionTitle>Contacts</SectionTitle>
+          <button className="pm-btn pm-btn-secondary" onClick={() => onAddContact(clientId)}>
+            <Plus size={13} /> Add contact
+          </button>
+        </div>
+        {contacts.length === 0 ? (
+          <Empty>No contacts.</Empty>
+        ) : (
+          <table className="pm-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th style={{ width: 80 }}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {contacts.map((ct) => (
+                <tr key={ct.id}>
+                  <td style={{ fontWeight: 500 }}>{ct.name}</td>
+                  <td style={{ color: "var(--ink-soft)" }}>{ct.role || "—"}</td>
+                  <td className="mono" style={{ fontSize: 12 }}>{ct.phone || "—"}</td>
+                  <td style={{ fontSize: 12 }}>{ct.email || "—"}</td>
+                  <td style={{ textAlign: "right" }}>
+                    <button className="pm-btn pm-btn-ghost" onClick={() => onEditContact(ct)}>
+                      <Edit3 size={13} />
+                    </button>
+                    <button
+                      className="pm-btn pm-btn-danger"
+                      onClick={() => {
+                        if (confirm("Delete contact?")) onDeleteContact(ct.id);
+                      }}
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      <div className="pm-card pm-card-pad" style={{ marginBottom: 16 }}>
+        <SectionTitle>Rate card</SectionTitle>
+        <div style={{ fontSize: 12, color: "var(--ink-mute)", marginBottom: 12 }}>
+          Set per-client rates. Leave blank to use the SKU default rate.
+        </div>
+        <table className="pm-table">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th style={{ textAlign: "right" }}>Default rate</th>
+              <th style={{ textAlign: "right", width: 180 }}>This client's rate (£/hr)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.skus.map((s) => (
+              <tr key={s.id}>
+                <td style={{ fontWeight: 500 }}>{s.name}</td>
+                <td className="mono" style={{ textAlign: "right", color: "var(--ink-mute)" }}>
+                  {fmtMoney(s.defaultRate)}
+                </td>
+                <td style={{ textAlign: "right" }}>
+                  <input
+                    className="pm-input mono"
+                    type="number"
+                    step="0.01"
+                    placeholder={String(s.defaultRate)}
+                    value={client.rateCard?.[s.id] ?? ""}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      const rc = { ...(client.rateCard || {}) };
+                      if (v === "") delete rc[s.id];
+                      else rc[s.id] = Number(v);
+                      updateClient(client.id, { rateCard: rc });
+                    }}
+                    style={{ width: 130, textAlign: "right", marginLeft: "auto" }}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="pm-card pm-card-pad" style={{ marginBottom: 16 }}>
+        <SectionTitle>Time entries</SectionTitle>
+        {entries.length === 0 ? (
+          <Empty>No time logged for this client.</Empty>
+        ) : (
+          <table className="pm-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>SKU</th>
+                <th>Description</th>
+                <th style={{ textAlign: "right" }}>Hours</th>
+                <th style={{ textAlign: "right" }}>Rate</th>
+                <th style={{ textAlign: "right" }}>Amount</th>
+                <th>Status</th>
+                <th style={{ width: 80 }}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {entries.map((t) => {
+                const sku = data.skus.find((s) => s.id === t.skuId);
+                const rate = totals.rateFor(clientId, t.skuId);
+                return (
+                  <tr key={t.id}>
+                    <td className="mono" style={{ fontSize: 12 }}>{fmtDate(t.date)}</td>
+                    <td>{sku?.name || "—"}</td>
+                    <td style={{ fontSize: 12, color: "var(--ink-soft)" }}>{t.description}</td>
+                    <td className="mono" style={{ textAlign: "right" }}>{fmtHours(t.hours)}</td>
+                    <td className="mono" style={{ textAlign: "right" }}>{fmtMoney(rate)}</td>
+                    <td className="mono" style={{ textAlign: "right", fontWeight: 500 }}>
+                      {fmtMoney(Number(t.hours) * rate)}
+                    </td>
+                    <td><StatusPill status={t.status} /></td>
+                    <td style={{ textAlign: "right" }}>
+                      {t.status === "outstanding" && (
+                        <>
+                          <button className="pm-btn pm-btn-ghost" onClick={() => onEditTime(t)}>
+                            <Edit3 size={13} />
+                          </button>
+                          <button
+                            className="pm-btn pm-btn-danger"
+                            onClick={() => {
+                              if (confirm("Delete time entry?")) onDeleteTime(t.id);
+                            }}
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      <div className="pm-card pm-card-pad">
+        <SectionTitle>Invoices</SectionTitle>
+        {invoices.length === 0 ? (
+          <Empty>No invoices yet.</Empty>
+        ) : (
+          <table className="pm-table">
+            <thead>
+              <tr>
+                <th>Number</th>
+                <th>Date</th>
+                <th>Due</th>
+                <th>Status</th>
+                <th style={{ textAlign: "right" }}>Total</th>
+                <th style={{ width: 200 }}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {invoices.map((inv) => (
+                <tr key={inv.id}>
+                  <td className="mono" style={{ fontWeight: 500 }}>{inv.number}</td>
+                  <td className="mono" style={{ fontSize: 12 }}>{fmtDate(inv.date)}</td>
+                  <td className="mono" style={{ fontSize: 12 }}>{fmtDate(inv.dueDate)}</td>
+                  <td><StatusPill status={inv.status} /></td>
+                  <td className="mono" style={{ textAlign: "right", fontWeight: 500 }}>
+                    {fmtMoney(inv.total)}
+                  </td>
+                  <td style={{ textAlign: "right" }}>
+                    <button className="pm-btn pm-btn-secondary" onClick={() => onViewInvoice(inv)}>
+                      View
+                    </button>
+                    {inv.status !== "paid" && (
+                      <button className="pm-btn pm-btn-ghost" onClick={() => onMarkPaid(inv.id)}>
+                        Mark paid
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function MiniStat({ label, value, accent }) {
+  return (
+    <div className="pm-card pm-card-pad" style={{ borderLeft: `3px solid ${accent}`, padding: "14px 16px" }}>
+      <div
+        style={{
+          fontSize: 10,
+          fontWeight: 500,
+          color: "var(--ink-mute)",
+          textTransform: "uppercase",
+          letterSpacing: "0.08em",
+        }}
+      >
+        {label}
+      </div>
+      <div className="stat-num" style={{ fontSize: 24, marginTop: 4 }}>{value}</div>
+    </div>
+  );
+}
+
+// ---------- Prospects ----------
+function ProspectsView({ data, onAdd, onEdit, onDelete, onConvert }) {
+  return (
+    <div>
+      <PageHeader
+        title="Prospects"
+        subtitle="Potential clients you're courting."
+        right={
+          <button className="pm-btn pm-btn-primary" onClick={onAdd}>
+            <Plus size={14} /> New prospect
+          </button>
+        }
+      />
+      {data.prospects.length === 0 ? (
+        <EmptyState
+          title="No prospects yet"
+          body="Track potential clients before they convert."
+          action={
+            <button className="pm-btn pm-btn-primary" onClick={onAdd}>
+              <Plus size={14} /> New prospect
+            </button>
+          }
+        />
+      ) : (
+        <div className="pm-card">
+          <table className="pm-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Status</th>
+                <th>Location</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Notes</th>
+                <th style={{ width: 200 }}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.prospects.map((p) => (
+                <tr key={p.id}>
+                  <td style={{ fontWeight: 500 }}>{p.name}</td>
+                  <td><span className="pm-pill pm-pill-prospect">{p.status || "new"}</span></td>
+                  <td style={{ color: "var(--ink-soft)" }}>{p.location || "—"}</td>
+                  <td className="mono" style={{ fontSize: 12 }}>{p.phone || "—"}</td>
+                  <td style={{ fontSize: 12 }}>{p.email || "—"}</td>
+                  <td
+                    style={{
+                      fontSize: 12,
+                      color: "var(--ink-mute)",
+                      maxWidth: 200,
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {p.notes || "—"}
+                  </td>
+                  <td style={{ textAlign: "right" }}>
+                    <button
+                      className="pm-btn pm-btn-secondary"
+                      onClick={() => {
+                        if (confirm("Convert prospect to client?")) onConvert(p.id);
+                      }}
+                    >
+                      <ArrowUpRight size={13} /> Convert
+                    </button>
+                    <button className="pm-btn pm-btn-ghost" onClick={() => onEdit(p)}>
+                      <Edit3 size={13} />
+                    </button>
+                    <button
+                      className="pm-btn pm-btn-danger"
+                      onClick={() => {
+                        if (confirm("Delete prospect?")) onDelete(p.id);
+                      }}
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- Time Logging ----------
+function TimeView({ data, totals, onAdd, onEdit, onDelete }) {
+  const [filterClient, setFilterClient] = useState("");
+  const [filterStatus, setFilterStatus] = useState("");
+
+  const entries = data.timeEntries
+    .filter((t) => !filterClient || t.clientId === filterClient)
+    .filter((t) => !filterStatus || t.status === filterStatus)
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+  return (
+    <div>
+      <PageHeader
+        title="Time logging"
+        subtitle={`${entries.length} ${entries.length === 1 ? "entry" : "entries"}`}
+        right={
+          <button className="pm-btn pm-btn-primary" onClick={onAdd}>
+            <Plus size={14} /> Log time
+          </button>
+        }
+      />
+      <div
+        className="pm-card pm-card-pad"
+        style={{ marginBottom: 16, display: "flex", gap: 12, alignItems: "flex-end" }}
+      >
+        <div style={{ flex: 1, maxWidth: 260 }}>
+          <label className="pm-label">Filter by client</label>
+          <select className="pm-select" value={filterClient} onChange={(e) => setFilterClient(e.target.value)}>
+            <option value="">All clients</option>
+            {data.clients.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+        </div>
+        <div style={{ flex: 1, maxWidth: 200 }}>
+          <label className="pm-label">Status</label>
+          <select className="pm-select" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
+            <option value="">All</option>
+            <option value="outstanding">Outstanding</option>
+            <option value="billed">Billed</option>
+            <option value="paid">Paid</option>
+          </select>
+        </div>
+      </div>
+      {entries.length === 0 ? (
+        <EmptyState
+          title="No time entries"
+          body="Log hours against a client and SKU to start billing."
+          action={
+            <button className="pm-btn pm-btn-primary" onClick={onAdd}>
+              <Plus size={14} /> Log time
+            </button>
+          }
+        />
+      ) : (
+        <div className="pm-card">
+          <table className="pm-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Client</th>
+                <th>SKU</th>
+                <th>Description</th>
+                <th style={{ textAlign: "right" }}>Hours</th>
+                <th style={{ textAlign: "right" }}>Amount</th>
+                <th>Status</th>
+                <th style={{ width: 80 }}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {entries.map((t) => {
+                const client = data.clients.find((c) => c.id === t.clientId);
+                const sku = data.skus.find((s) => s.id === t.skuId);
+                const rate = totals.rateFor(t.clientId, t.skuId);
+                return (
+                  <tr key={t.id}>
+                    <td className="mono" style={{ fontSize: 12 }}>{fmtDate(t.date)}</td>
+                    <td style={{ fontWeight: 500 }}>{client?.name || "—"}</td>
+                    <td>{sku?.name || "—"}</td>
+                    <td style={{ fontSize: 12, color: "var(--ink-soft)" }}>{t.description}</td>
+                    <td className="mono" style={{ textAlign: "right" }}>{fmtHours(t.hours)}</td>
+                    <td className="mono" style={{ textAlign: "right", fontWeight: 500 }}>
+                      {fmtMoney(Number(t.hours) * rate)}
+                    </td>
+                    <td><StatusPill status={t.status} /></td>
+                    <td style={{ textAlign: "right" }}>
+                      {t.status === "outstanding" && (
+                        <>
+                          <button className="pm-btn pm-btn-ghost" onClick={() => onEdit(t)}>
+                            <Edit3 size={13} />
+                          </button>
+                          <button
+                            className="pm-btn pm-btn-danger"
+                            onClick={() => {
+                              if (confirm("Delete time entry?")) onDelete(t.id);
+                            }}
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- Invoices ----------
+function InvoicesView({ data, onView, onMarkPaid, onDelete }) {
+  const invoices = [...data.invoices].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  return (
+    <div>
+      <PageHeader
+        title="Invoices"
+        subtitle={`${invoices.length} ${invoices.length === 1 ? "invoice" : "invoices"}`}
+      />
+      {invoices.length === 0 ? (
+        <EmptyState title="No invoices yet" body="Generate an invoice from a client's outstanding work." />
+      ) : (
+        <div className="pm-card">
+          <table className="pm-table">
+            <thead>
+              <tr>
+                <th>Number</th>
+                <th>Client</th>
+                <th>Date</th>
+                <th>Due</th>
+                <th>Paid</th>
+                <th>Status</th>
+                <th style={{ textAlign: "right" }}>Total</th>
+                <th style={{ width: 220 }}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {invoices.map((inv) => {
+                const client = data.clients.find((c) => c.id === inv.clientId);
+                return (
+                  <tr key={inv.id}>
+                    <td className="mono" style={{ fontWeight: 500 }}>{inv.number}</td>
+                    <td>{client?.name || "—"}</td>
+                    <td className="mono" style={{ fontSize: 12 }}>{fmtDate(inv.date)}</td>
+                    <td className="mono" style={{ fontSize: 12 }}>{fmtDate(inv.dueDate)}</td>
+                    <td className="mono" style={{ fontSize: 12 }}>{fmtDate(inv.paidDate)}</td>
+                    <td><StatusPill status={inv.status} /></td>
+                    <td className="mono" style={{ textAlign: "right", fontWeight: 500 }}>
+                      {fmtMoney(inv.total)}
+                    </td>
+                    <td style={{ textAlign: "right" }}>
+                      <button className="pm-btn pm-btn-secondary" onClick={() => onView(inv)}>View</button>
+                      {inv.status !== "paid" && (
+                        <button className="pm-btn pm-btn-ghost" onClick={() => onMarkPaid(inv.id)}>
+                          <CheckCircle2 size={13} /> Paid
+                        </button>
+                      )}
+                      <button
+                        className="pm-btn pm-btn-danger"
+                        onClick={() => {
+                          if (confirm("Delete invoice? Time entries will return to outstanding.")) onDelete(inv.id);
+                        }}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- SKUs ----------
+function SkusView({ data, onAdd, onEdit, onDelete }) {
+  return (
+    <div>
+      <PageHeader
+        title="SKUs & rates"
+        subtitle="Work item types with default hourly rates. Per-client rates override these on each client's rate card."
+        right={
+          <button className="pm-btn pm-btn-primary" onClick={onAdd}>
+            <Plus size={14} /> New SKU
+          </button>
+        }
+      />
+      <div className="pm-card">
+        <table className="pm-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th style={{ textAlign: "right" }}>Default rate</th>
+              <th style={{ width: 120 }}></th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.skus.map((s) => (
+              <tr key={s.id}>
+                <td style={{ fontWeight: 500 }}>{s.name}</td>
+                <td className="mono" style={{ textAlign: "right" }}>{fmtMoney(s.defaultRate)} / hr</td>
+                <td style={{ textAlign: "right" }}>
+                  <button className="pm-btn pm-btn-ghost" onClick={() => onEdit(s)}>
+                    <Edit3 size={13} />
+                  </button>
+                  <button className="pm-btn pm-btn-danger" onClick={() => onDelete(s.id)}>
+                    <Trash2 size={13} />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Modals ----------
+function ModalShell({ title, onClose, children, footer }) {
+  return (
+    <div className="pm-modal-bg" onClick={onClose}>
+      <div className="pm-modal" onClick={(e) => e.stopPropagation()}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            padding: "18px 20px",
+            borderBottom: "1px solid var(--line)",
+          }}
+        >
+          <h2 className="serif" style={{ fontSize: 20, fontWeight: 500, margin: 0 }}>{title}</h2>
+          <button className="pm-btn pm-btn-ghost" onClick={onClose}>
+            <X size={16} />
+          </button>
+        </div>
+        <div style={{ padding: 20 }}>{children}</div>
+        {footer && (
+          <div
+            style={{
+              padding: "14px 20px",
+              borderTop: "1px solid var(--line)",
+              display: "flex",
+              justifyContent: "flex-end",
+              gap: 8,
+              background: "var(--bg-sunken)",
+            }}
+          >
+            {footer}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FieldRow({ children, cols = 2 }) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 12, marginBottom: 12 }}>
+      {children}
+    </div>
+  );
+}
+
+function Field({ label, children }) {
+  return (
+    <div>
+      <label className="pm-label">{label}</label>
+      {children}
+    </div>
+  );
+}
+
+function ClientEditModal({ client, onClose, onSave }) {
+  const [form, setForm] = useState({
+    name: client?.name || "",
+    location: client?.location || "",
+    phone: client?.phone || "",
+    email: client?.email || "",
+  });
+  return (
+    <ModalShell
+      title={client ? "Edit client" : "New client"}
+      onClose={onClose}
+      footer={
+        <>
+          <button className="pm-btn pm-btn-secondary" onClick={onClose}>Cancel</button>
+          <button
+            className="pm-btn pm-btn-primary"
+            onClick={() => form.name.trim() && onSave(form)}
+            disabled={!form.name.trim()}
+          >
+            Save
+          </button>
+        </>
+      }
+    >
+      <FieldRow cols={1}>
+        <Field label="Client name">
+          <input className="pm-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus />
+        </Field>
+      </FieldRow>
+      <FieldRow cols={1}>
+        <Field label="Location">
+          <input className="pm-input" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
+        </Field>
+      </FieldRow>
+      <FieldRow>
+        <Field label="Phone">
+          <input className="pm-input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+        </Field>
+        <Field label="Email">
+          <input className="pm-input" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        </Field>
+      </FieldRow>
+    </ModalShell>
+  );
+}
+
+function ContactEditModal({ contact, clients, onClose, onSave }) {
+  const [form, setForm] = useState({
+    clientId: contact?.clientId || "",
+    name: contact?.name || "",
+    role: contact?.role || "",
+    phone: contact?.phone || "",
+    email: contact?.email || "",
+  });
+  return (
+    <ModalShell
+      title={contact?.id ? "Edit contact" : "New contact"}
+      onClose={onClose}
+      footer={
+        <>
+          <button className="pm-btn pm-btn-secondary" onClick={onClose}>Cancel</button>
+          <button
+            className="pm-btn pm-btn-primary"
+            onClick={() => form.name.trim() && form.clientId && onSave(form)}
+            disabled={!form.name.trim() || !form.clientId}
+          >
+            Save
+          </button>
+        </>
+      }
+    >
+      <FieldRow cols={1}>
+        <Field label="Client">
+          <select className="pm-select" value={form.clientId} onChange={(e) => setForm({ ...form, clientId: e.target.value })}>
+            <option value="">Select client…</option>
+            {clients.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+        </Field>
+      </FieldRow>
+      <FieldRow>
+        <Field label="Name">
+          <input className="pm-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus />
+        </Field>
+        <Field label="Role / title">
+          <input className="pm-input" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} />
+        </Field>
+      </FieldRow>
+      <FieldRow>
+        <Field label="Phone">
+          <input className="pm-input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+        </Field>
+        <Field label="Email">
+          <input className="pm-input" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        </Field>
+      </FieldRow>
+    </ModalShell>
+  );
+}
+
+function ProspectEditModal({ prospect, onClose, onSave }) {
+  const [form, setForm] = useState({
+    name: prospect?.name || "",
+    status: prospect?.status || "new",
+    location: prospect?.location || "",
+    phone: prospect?.phone || "",
+    email: prospect?.email || "",
+    notes: prospect?.notes || "",
+  });
+  return (
+    <ModalShell
+      title={prospect ? "Edit prospect" : "New prospect"}
+      onClose={onClose}
+      footer={
+        <>
+          <button className="pm-btn pm-btn-secondary" onClick={onClose}>Cancel</button>
+          <button
+            className="pm-btn pm-btn-primary"
+            onClick={() => form.name.trim() && onSave(form)}
+            disabled={!form.name.trim()}
+          >
+            Save
+          </button>
+        </>
+      }
+    >
+      <FieldRow>
+        <Field label="Name">
+          <input className="pm-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus />
+        </Field>
+        <Field label="Status">
+          <select className="pm-select" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="meeting">Meeting</option>
+            <option value="proposal">Proposal sent</option>
+            <option value="negotiating">Negotiating</option>
+            <option value="lost">Lost</option>
+          </select>
+        </Field>
+      </FieldRow>
+      <FieldRow cols={1}>
+        <Field label="Location">
+          <input className="pm-input" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
+        </Field>
+      </FieldRow>
+      <FieldRow>
+        <Field label="Phone">
+          <input className="pm-input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+        </Field>
+        <Field label="Email">
+          <input className="pm-input" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        </Field>
+      </FieldRow>
+      <FieldRow cols={1}>
+        <Field label="Notes">
+          <textarea className="pm-textarea" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+        </Field>
+      </FieldRow>
+    </ModalShell>
+  );
+}
+
+function SkuEditModal({ sku, onClose, onSave }) {
+  const [form, setForm] = useState({
+    name: sku?.name || "",
+    defaultRate: sku?.defaultRate ?? 100,
+  });
+  return (
+    <ModalShell
+      title={sku ? "Edit SKU" : "New SKU"}
+      onClose={onClose}
+      footer={
+        <>
+          <button className="pm-btn pm-btn-secondary" onClick={onClose}>Cancel</button>
+          <button
+            className="pm-btn pm-btn-primary"
+            onClick={() =>
+              form.name.trim() && onSave({ name: form.name, defaultRate: Number(form.defaultRate) || 0 })
+            }
+            disabled={!form.name.trim()}
+          >
+            Save
+          </button>
+        </>
+      }
+    >
+      <FieldRow cols={1}>
+        <Field label="SKU name">
+          <input className="pm-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus />
+        </Field>
+      </FieldRow>
+      <FieldRow cols={1}>
+        <Field label="Default rate (£/hr)">
+          <input
+            className="pm-input mono"
+            type="number"
+            step="0.01"
+            value={form.defaultRate}
+            onChange={(e) => setForm({ ...form, defaultRate: e.target.value })}
+          />
+        </Field>
+      </FieldRow>
+    </ModalShell>
+  );
+}
+
+function TimeEditModal({ entry, clients, skus, onClose, onSave }) {
+  const [form, setForm] = useState({
+    date: entry?.date || todayISO(),
+    clientId: entry?.clientId || "",
+    skuId: entry?.skuId || "",
+    hours: entry?.hours ?? "",
+    description: entry?.description || "",
+  });
+  const valid =
+    form.clientId && form.skuId && Number(form.hours) > 0 && form.description.trim();
+
+  return (
+    <ModalShell
+      title={entry?.id ? "Edit time entry" : "Log time"}
+      onClose={onClose}
+      footer={
+        <>
+          <button className="pm-btn pm-btn-secondary" onClick={onClose}>Cancel</button>
+          <button
+            className="pm-btn pm-btn-primary"
+            onClick={() =>
+              valid &&
+              onSave({
+                date: form.date,
+                clientId: form.clientId,
+                skuId: form.skuId,
+                hours: Number(form.hours),
+                description: form.description.trim(),
+              })
+            }
+            disabled={!valid}
+          >
+            Save
+          </button>
+        </>
+      }
+    >
+      <FieldRow>
+        <Field label="Date">
+          <input className="pm-input" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+        </Field>
+        <Field label="Hours">
+          <input
+            className="pm-input mono"
+            type="number"
+            step="0.25"
+            min="0"
+            value={form.hours}
+            onChange={(e) => setForm({ ...form, hours: e.target.value })}
+          />
+        </Field>
+      </FieldRow>
+      <FieldRow>
+        <Field label="Client">
+          <select className="pm-select" value={form.clientId} onChange={(e) => setForm({ ...form, clientId: e.target.value })}>
+            <option value="">Select client…</option>
+            {clients.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+        </Field>
+        <Field label="SKU">
+          <select className="pm-select" value={form.skuId} onChange={(e) => setForm({ ...form, skuId: e.target.value })}>
+            <option value="">Select SKU…</option>
+            {skus.map((s) => (
+              <option key={s.id} value={s.id}>{s.name}</option>
+            ))}
+          </select>
+        </Field>
+      </FieldRow>
+      <FieldRow cols={1}>
+        <Field label="Description">
+          <textarea
+            className="pm-textarea"
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            placeholder="What did you do?"
+          />
+        </Field>
+      </FieldRow>
+    </ModalShell>
+  );
+}
+
+function InvoiceGenerateModal({ clientId, data, totals, onClose, onConfirm }) {
+  const client = data.clients.find((c) => c.id === clientId);
+  const outstanding = data.timeEntries
+    .filter((t) => t.clientId === clientId && t.status === "outstanding")
+    .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  const [selected, setSelected] = useState(new Set(outstanding.map((t) => t.id)));
+
+  const toggle = (id) => {
+    const next = new Set(selected);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelected(next);
+  };
+
+  const total = outstanding
+    .filter((t) => selected.has(t.id))
+    .reduce((a, t) => a + Number(t.hours) * totals.rateFor(clientId, t.skuId), 0);
+
+  return (
+    <ModalShell
+      title={`Generate invoice — ${client?.name || ""}`}
+      onClose={onClose}
+      footer={
+        <>
+          <button className="pm-btn pm-btn-secondary" onClick={onClose}>Cancel</button>
+          <button
+            className="pm-btn pm-btn-primary"
+            onClick={() => onConfirm([...selected])}
+            disabled={selected.size === 0}
+          >
+            Create invoice ({fmtMoney(total)})
+          </button>
+        </>
+      }
+    >
+      <div style={{ fontSize: 13, color: "var(--ink-soft)", marginBottom: 12 }}>
+        Select outstanding entries to bill:
+      </div>
+      {outstanding.length === 0 ? (
+        <Empty>No outstanding entries.</Empty>
+      ) : (
+        <div style={{ border: "1px solid var(--line)", borderRadius: 4, maxHeight: 400, overflowY: "auto" }}>
+          {outstanding.map((t) => {
+            const sku = data.skus.find((s) => s.id === t.skuId);
+            const rate = totals.rateFor(clientId, t.skuId);
+            const amt = Number(t.hours) * rate;
+            const checked = selected.has(t.id);
+            return (
+              <label
+                key={t.id}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  padding: "10px 12px",
+                  borderBottom: "1px solid var(--line)",
+                  cursor: "pointer",
+                  background: checked ? "var(--bg-sunken)" : "transparent",
+                }}
+              >
+                <input type="checkbox" checked={checked} onChange={() => toggle(t.id)} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 13, fontWeight: 500 }}>
+                    {sku?.name} — {fmtHours(t.hours)} h
+                  </div>
+                  <div
+                    style={{
+                      fontSize: 12,
+                      color: "var(--ink-mute)",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {fmtDate(t.date)} · {t.description}
+                  </div>
+                </div>
+                <div className="mono" style={{ fontSize: 13, fontWeight: 500 }}>{fmtMoney(amt)}</div>
+              </label>
+            );
+          })}
+        </div>
+      )}
+    </ModalShell>
+  );
+}
+
+function InvoiceViewModal({ invoice, data, onClose, onMarkPaid }) {
+  const client = data.clients.find((c) => c.id === invoice.clientId);
+
+  const printInvoice = () => {
+    const w = window.open("", "_blank");
+    if (!w) {
+      alert("Please allow pop-ups to print/save the invoice.");
+      return;
+    }
+    const html = renderInvoiceHTML(invoice, client, data);
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+    w.focus();
+    setTimeout(() => w.print(), 250);
+  };
+
+  return (
+    <ModalShell
+      title={`Invoice ${invoice.number}`}
+      onClose={onClose}
+      footer={
+        <>
+          <button className="pm-btn pm-btn-secondary" onClick={onClose}>Close</button>
+          {invoice.status !== "paid" && (
+            <button className="pm-btn pm-btn-secondary" onClick={() => onMarkPaid(invoice.id)}>
+              <CheckCircle2 size={14} /> Mark paid
+            </button>
+          )}
+          <button className="pm-btn pm-btn-primary" onClick={printInvoice}>
+            <Printer size={14} /> Print / Save PDF
+          </button>
+        </>
+      }
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
+        <div>
+          <div style={{ fontSize: 12, color: "var(--ink-mute)" }}>Bill to</div>
+          <div style={{ fontWeight: 500, fontSize: 15 }}>{client?.name}</div>
+          <div style={{ fontSize: 12, color: "var(--ink-soft)" }}>{client?.location}</div>
+          <div style={{ fontSize: 12, color: "var(--ink-soft)" }}>{client?.email}</div>
+        </div>
+        <div style={{ textAlign: "right" }}>
+          <div style={{ fontSize: 12, color: "var(--ink-mute)" }}>Issued {fmtDate(invoice.date)}</div>
+          <div style={{ fontSize: 12, color: "var(--ink-mute)" }}>Due {fmtDate(invoice.dueDate)}</div>
+          <div style={{ marginTop: 6 }}>
+            <StatusPill status={invoice.status} />
+          </div>
+        </div>
+      </div>
+
+      <table className="pm-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th style={{ textAlign: "right" }}>Hrs</th>
+            <th style={{ textAlign: "right" }}>Rate</th>
+            <th style={{ textAlign: "right" }}>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {invoice.lineItems.map((li, i) => (
+            <tr key={i}>
+              <td className="mono" style={{ fontSize: 12 }}>{fmtDate(li.date)}</td>
+              <td>
+                <div style={{ fontWeight: 500, fontSize: 13 }}>{li.skuName}</div>
+                <div style={{ fontSize: 12, color: "var(--ink-mute)" }}>{li.description}</div>
+              </td>
+              <td className="mono" style={{ textAlign: "right" }}>{fmtHours(li.hours)}</td>
+              <td className="mono" style={{ textAlign: "right" }}>{fmtMoney(li.rate)}</td>
+              <td className="mono" style={{ textAlign: "right", fontWeight: 500 }}>{fmtMoney(li.amount)}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colSpan={4} style={{ textAlign: "right", fontWeight: 500 }}>Total</td>
+            <td className="mono" style={{ textAlign: "right", fontWeight: 600, fontSize: 15 }}>
+              {fmtMoney(invoice.total)}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </ModalShell>
+  );
+}
+
+function renderInvoiceHTML(invoice, client, data) {
+  const rows = invoice.lineItems
+    .map(
+      (li) => `
+    <tr>
+      <td>${fmtDate(li.date)}</td>
+      <td><strong>${escapeHtml(li.skuName)}</strong><br/><span style="color:#666;font-size:12px">${escapeHtml(li.description)}</span></td>
+      <td style="text-align:right">${fmtHours(li.hours)}</td>
+      <td style="text-align:right">${fmtMoney(li.rate)}</td>
+      <td style="text-align:right">${fmtMoney(li.amount)}</td>
+    </tr>`
+    )
+    .join("");
+
+  return `<!DOCTYPE html><html><head><title>${invoice.number}</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
+    body { font-family: 'IBM Plex Sans', sans-serif; color: #1C1917; padding: 48px; max-width: 760px; margin: 0 auto; }
+    h1 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 36px; margin: 0 0 4px; }
+    .meta { color: #666; font-size: 13px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; padding-bottom: 24px; border-bottom: 2px solid #1C1917; }
+    .firm { text-align: right; }
+    .firm strong { font-size: 15px; }
+    h2 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 14px; text-transform: uppercase; letter-spacing: 0.1em; color: #666; margin: 0 0 4px; }
+    .bill-to { display: flex; justify-content: space-between; margin-bottom: 32px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th { text-align: left; font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; padding: 10px 8px; border-bottom: 1px solid #1C1917; }
+    tbody td { padding: 12px 8px; border-bottom: 1px solid #E5DFD0; }
+    .total-row td { padding: 16px 8px; border-bottom: none; border-top: 2px solid #1C1917; font-weight: 600; font-size: 15px; }
+    .footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid #E5DFD0; font-size: 11px; color: #999; }
+    .status { display: inline-block; padding: 4px 10px; border-radius: 3px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500; }
+    .status-paid { background: #DCE7DD; color: #166534; }
+    .status-unpaid { background: #FEF3C7; color: #92400E; }
+    @media print { body { padding: 24px; } }
+  </style></head><body>
+    <div class="header">
+      <div>
+        <h1>Invoice</h1>
+        <div class="meta"><strong>${invoice.number}</strong></div>
+        <div class="meta">Issued ${fmtDate(invoice.date)}</div>
+        <div class="meta">Due ${fmtDate(invoice.dueDate)}</div>
+        <div style="margin-top:8px"><span class="status status-${invoice.status}">${invoice.status}${invoice.paidDate ? ' · ' + fmtDate(invoice.paidDate) : ''}</span></div>
+      </div>
+      <div class="firm">
+        <strong>${escapeHtml(data.firmName || "Your firm")}</strong>
+        <div class="meta" style="white-space:pre-line">${escapeHtml(data.firmAddress || "")}</div>
+      </div>
+    </div>
+    <div class="bill-to">
+      <div>
+        <h2>Bill to</h2>
+        <div><strong>${escapeHtml(client?.name || "")}</strong></div>
+        <div class="meta">${escapeHtml(client?.location || "")}</div>
+        <div class="meta">${escapeHtml(client?.email || "")}</div>
+        <div class="meta">${escapeHtml(client?.phone || "")}</div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Date</th><th>Description</th><th style="text-align:right">Hrs</th><th style="text-align:right">Rate</th><th style="text-align:right">Amount</th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr class="total-row"><td colspan="4" style="text-align:right">Total</td><td style="text-align:right">${fmtMoney(invoice.total)}</td></tr></tfoot>
+    </table>
+    <div class="footer">Generated by Practice Management.</div>
+  </body></html>`;
+}
+
+function escapeHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function FirmSettingsModal({ firmName, firmAddress, onClose, onSave }) {
+  const [name, setName] = useState(firmName || "");
+  const [addr, setAddr] = useState(firmAddress || "");
+  return (
+    <ModalShell
+      title="Firm details"
+      onClose={onClose}
+      footer={
+        <>
+          <button className="pm-btn pm-btn-secondary" onClick={onClose}>Cancel</button>
+          <button className="pm-btn pm-btn-primary" onClick={() => onSave(name.trim(), addr.trim())}>
+            Save
+          </button>
+        </>
+      }
+    >
+      <FieldRow cols={1}>
+        <Field label="Firm name">
+          <input className="pm-input" value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+        </Field>
+      </FieldRow>
+      <FieldRow cols={1}>
+        <Field label="Address (shown on invoices)">
+          <textarea className="pm-textarea" value={addr} onChange={(e) => setAddr(e.target.value)} rows={4} />
+        </Field>
+      </FieldRow>
+    </ModalShell>
+  );
+}
+
+// ---------- Generic UI ----------
+function PageHeader({ title, subtitle, right }) {
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 24 }}>
+      <div>
+        <h1 className="serif" style={{ fontSize: 32, fontWeight: 500, margin: 0, lineHeight: 1.1 }}>
+          {title}
+        </h1>
+        {subtitle && (
+          <div style={{ fontSize: 13, color: "var(--ink-mute)", marginTop: 6 }}>
+            {subtitle}
+          </div>
+        )}
+      </div>
+      {right}
+    </div>
+  );
+}
+
+function SectionTitle({ children }) {
+  return (
+    <div className="serif" style={{ fontSize: 16, fontWeight: 500, marginBottom: 12 }}>
+      {children}
+    </div>
+  );
+}
+
+function Empty({ children }) {
+  return (
+    <div style={{ padding: "20px 4px", color: "var(--ink-mute)", fontSize: 13, fontStyle: "italic" }}>
+      {children}
+    </div>
+  );
+}
+
+function EmptyState({ title, body, action }) {
+  return (
+    <div className="pm-card" style={{ padding: "60px 20px", textAlign: "center" }}>
+      <div className="serif" style={{ fontSize: 22, fontWeight: 500, marginBottom: 6 }}>{title}</div>
+      <div
+        style={{
+          fontSize: 13,
+          color: "var(--ink-mute)",
+          marginBottom: 16,
+          maxWidth: 380,
+          margin: "0 auto 16px",
+        }}
+      >
+        {body}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
